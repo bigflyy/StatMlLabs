@@ -6,6 +6,9 @@ library(lmtest) # Для теста Бреуша-Пагана (bptest)
 library(ggplot2) # Для продвинутой визуализации
 library(corrplot)
 
+install.packages("lmtest")
+install.packages("ggplot2")
+install.packages("corrplot")
 
 # =====================================================================
 # 1. Импорт данных

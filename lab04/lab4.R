@@ -1,73 +1,74 @@
-# РЎС‡РёС‚С‹РІР°РµРј РґР°РЅРЅС‹Рµ (РІ С„Р°Р№Р»Рµ СЃС‚РѕР»Р±С†С‹ SickBeforeTreatment, HealthyBeforeTreatment, SickAfterTreatment, HealthyAfterTreatment)
-# РЎР’ - Р±РѕР»СЊРЅС‹Рµ РґРѕ Р»РµРєР°СЂСЃС‚РІР°
-# EB - Р·РґРѕСЂРѕРІС‹Рµ РґРѕ Р»РµРєР°СЂСЃС‚РІР°
-# CA - Р±РѕР»СЊРЅС‹Рµ РїРѕСЃР»Рµ Р»РµРєР°СЂСЃС‚РІР°
-# Р•Рђ - Р·РґРѕСЂРѕРІС‹Рµ РїРѕСЃР»Рµ Р»РµРєР°СЂСЃС‚РІР° 
-# 30 РїР°С†РёРµРЅС‚РѕРІ
-# 50 Р·РґРѕСЂРѕРІС‹С… 
+# Считываем данные (в файле столбцы SickBeforeTreatment, HealthyBeforeTreatment, SickAfterTreatment, HealthyAfterTreatment)
+# СВ - больные до лекарства
+# EB - здоровые до лекарства
+# CA - больные после лекарства
+# ЕА - здоровые после лекарства 
+# 30 пациентов
+# 50 здоровых 
 
 pulse <- read.table("pulse.txt", header = TRUE, fill=TRUE)
 
-# 1. РџСЂРѕРІРµСЂРєР° РЅР° РЅРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ
-# Р“СЂР°С„РёС‡РµСЃРєРё (QQ-plot)
-par(mfrow=c(2,2)) # РЎРµС‚РєР° 2x2 РґР»СЏ РіСЂР°С„РёРєРѕРІ
-qqnorm(pulse$SickBeforeTreatment, main="РќРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ SickBeforeTreatment"); qqline(pulse$SickBeforeTreatment)
-qqnorm(pulse$HealthyBeforeTreatment, main="РќРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ HealthyBeforeTreatment"); qqline(pulse$HealthyBeforeTreatment)
-qqnorm(pulse$SickAfterTreatment, main="РќРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ SickAfterTreatment"); qqline(pulse$SickAfterTreatment)
-qqnorm(pulse$HealthyAfterTreatment, main="РќРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ HealthyAfterTreatment"); qqline(pulse$HealthyAfterTreatment)
+# 1. Проверка на нормальность
+# Графически (QQ-plot)
+par(mfrow=c(2,2)) # Сетка 2x2 для графиков
+qqnorm(pulse$SickBeforeTreatment, main="Нормальность SickBeforeTreatment"); qqline(pulse$SickBeforeTreatment)
+qqnorm(pulse$HealthyBeforeTreatment, main="Нормальность HealthyBeforeTreatment"); qqline(pulse$HealthyBeforeTreatment)
+qqnorm(pulse$SickAfterTreatment, main="Нормальность SickAfterTreatment"); qqline(pulse$SickAfterTreatment)
+qqnorm(pulse$HealthyAfterTreatment, main="Нормальность HealthyAfterTreatment"); qqline(pulse$HealthyAfterTreatment)
 
-# РўРµСЃС‚ РЁР°РїРёСЂРѕ-РЈРёР»РєР° (p > 0.05 РѕР·РЅР°С‡Р°РµС‚ РЅРѕСЂРјР°Р»СЊРЅРѕСЃС‚СЊ)
-# Р’С‹Р±РѕСЂРєРё РґРѕ Р»РµС‡РµРЅРёСЏ - РїСЂРёРЅРёРјР°РµРј H0, РЅРѕСЂРјР°Р»СЊРЅРѕ СЂР°СЃРїСЂРµРґРµР»РµРЅС‹
+# Тест Шапиро-Уилка (p > 0.05 означает нормальность)
+# Выборки до лечения - принимаем H0, нормально распределены
 shapiro.test(pulse$SickBeforeTreatment)
 shapiro.test(pulse$HealthyBeforeTreatment)
-# РџРѕСЃР»Рµ Р»РµС‡РµРЅРёСЏ - H1, РЅРµ РЅРѕСЂРјР°Р»СЊРЅРѕ
+# После лечения - H1, не нормально
 shapiro.test(pulse$SickAfterTreatment)
 shapiro.test(pulse$HealthyAfterTreatment)
 
-# 2. РЎСЂР°РІРЅРµРЅРёРµ "Р”Рѕ" Рё "РџРѕСЃР»Рµ" (Р·Р°РІРёСЃРёРјС‹Рµ РІС‹Р±РѕСЂРєРё)
-# РїР°СЂРЅС‹Р№ t-test: РґР»СЏ СЃСЂР°РІРЅРµРЅРёСЏ РґРІСѓС… Р·Р°РІРёСЃРёРјС‹С… (РїР°СЂРЅС‹С…) РІС‹Р±РѕСЂРѕРє
-# РІС‹С‡РёСЃР»СЏРµРј СЃС‚Р°С‚РёСЃС‚РёРєСѓ: СЃСЂРµРґРЅРµРµ Р°СЂРёС„РјРёС‚РёС‡РµСЃРєРѕРµ СЂР°Р·РЅРѕСЃС‚РµР№ (d^) РґРµР»РёРј РЅР° РєРѕСЂРµРЅСЊ РёР· СЃСЂРµРґРЅРµР№ РґРёСЃРїРµСЂСЃРёРё (СЃСЂРµРґРЅРµРµ РЎРљРћ?)
+# 2. Сравнение "До" и "После" (зависимые выборки)
+# парный t-test: для сравнения двух зависимых (парных) выборок
+# вычисляем статистику: среднее арифмитическое разностей (d^) делим на корень из средней дисперсии (среднее СКО?)
 
-# Р”Р»СЏ РїР°С†РёРµРЅС‚РѕРІ (SickBeforeTreatment vs SickAfterTreatment)
-t.test(pulse$SickBeforeTreatment, pulse$SickAfterTreatment, paired = TRUE)
+# Для пациентов (SickBeforeTreatment vs SickAfterTreatment)
+# манна уитни 
+wilcox.test(pulse$SickBeforeTreatment, pulse$SickAfterTreatment)
 
-# РџРѕСЃР»Рµ Рё РґРѕ Р»РµС‡РµРЅРёСЏ РѕРґРёРЅР°РєРѕРІС‹Рµ СЂР°СЃРїСЂРµРґРµР»РµРЅРёСЏ => РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ (H0)
+# После и до лечения одинаковые распределения => не сработало (H0)
 
-# Р”Р»СЏ Р·РґРѕСЂРѕРІС‹С… (HealthyBeforeTreatment vs HealthyAfterTreatment)
-t.test(pulse$HealthyBeforeTreatment, pulse$HealthyAfterTreatment, paired = TRUE)
+# Для здоровых (HealthyBeforeTreatment vs HealthyAfterTreatment)
+wilcox.test(pulse$HealthyBeforeTreatment, pulse$HealthyAfterTreatment)
 
-# p_value < 0.05, РїСЂРёРЅРёРјР°РµРј H1, СЂР°СЃРїСЂРµРґРµР»РµРЅРёСЏ РёР·РјРЅРёР»РёСЃСЊ, СЃРЅРёР¶Р°РµС‚ РїСѓР»СЊСЃ Сѓ Р·РґРѕСЂРѕРІС‹С… Р»СЋРґРµР№)
+# p_value < 0.05, принимаем H1, распределения измнились, снижает пульс у здоровых людей)
 
-# Р“СЂР°С„РёРєРё
-boxplot(pulse$SickBeforeTreatment, pulse$SickAfterTreatment, names=c("Р‘РѕР»СЊРЅС‹Рµ Р”Рѕ", "Р‘РѕР»СЊРЅС‹Рµ РџРѕСЃР»Рµ"), col=c("red", "green"), ylim=c(50,105))
-boxplot(pulse$HealthyBeforeTreatment, pulse$HealthyAfterTreatment, names=c("Р—РґРѕСЂРѕРІС‹Рµ Р”Рѕ", "Р—РґРѕСЂРѕРІС‹Рµ РџРѕСЃР»Рµ"), col=c("blue", "lightblue"), ylim=c(50,105))
+# Графики
+boxplot(pulse$SickBeforeTreatment, pulse$SickAfterTreatment, names=c("Больные До", "Больные После"), col=c("red", "green"), ylim=c(50,105))
+boxplot(pulse$HealthyBeforeTreatment, pulse$HealthyAfterTreatment, names=c("Здоровые До", "Здоровые После"), col=c("blue", "lightblue"), ylim=c(50,105))
 
-# 3. РЎСЂР°РІРЅРµРЅРёРµ "Р—РґРѕСЂРѕРІС‹Рµ" Рё "Р‘РѕР»СЊРЅС‹Рµ" (РЅРµР·Р°РІРёСЃРёРјС‹Рµ РІС‹Р±РѕСЂРєРё)
-# С‚РµСЃС‚ РЈСЌР»С‡Р°, РЅРµР·Р°РІРёСЃРёРјС‹Рµ РІС‹Р±РѕСЂРєРё, СЂР°Р·РЅС‹Р№ СЂР°Р·РјРµСЂ РіСЂСѓРїРї, РЅРµ РїСЂРµРґРїРѕР»Р°РіР°РµС‚ С‡С‚Рѕ РґРёСЃРїРµСЂСЃРёРё СЂР°РІРЅС‹ 
+# 3. Сравнение "Здоровые" и "Больные" (независимые выборки)
+# тест Уэлча, независимые выборки, разный размер групп, не предполагает что дисперсии равны 
 # (x1^ - x2^) / ( (s1^2 / n1) + (s2^2/ n2) ) 
 
-# Р”Рѕ Р»РµС‡РµРЅРёСЏ (SickBeforeTreatment vs HealthyBeforeTreatment)
+# До лечения (SickBeforeTreatment vs HealthyBeforeTreatment)
 t.test(pulse$SickBeforeTreatment, pulse$HealthyBeforeTreatment)
 
-# РќРµРѕРґРЅРѕСЂРѕРґРЅС‹; p_value < 0.05 => H1
+# Неоднородны; p_value < 0.05 => H1
 
-# РџРѕСЃР»Рµ Р»РµС‡РµРЅРёСЏ (SickAfterTreatment vs HealthyAfterTreatment)
+# После лечения (SickAfterTreatment vs HealthyAfterTreatment)
 t.test(pulse$SickAfterTreatment, pulse$HealthyAfterTreatment)
 
-# Р’СЃРµ РµС‰С‘ p_value < 0.05 => H1 (Р•С‰С‘ Р±РѕР»РµРµ РЅРµРѕРґРЅРѕСЂРѕРґРЅС‹)
+# Все ещё p_value < 0.05 => H1 (Ещё более неоднородны)
 
-# Р“СЂР°С„РёРєРё
-boxplot(pulse$SickBeforeTreatment, pulse$HealthyBeforeTreatment, names=c("Р‘РѕР»СЊРЅС‹Рµ", "Р—РґРѕСЂРѕРІС‹Рµ"), main="Р”Рѕ Р»РµС‡РµРЅРёСЏ", ylim=c(50,105))
-boxplot(pulse$SickAfterTreatment, pulse$HealthyAfterTreatment, names=c("Р‘РѕР»СЊРЅС‹Рµ", "Р—РґРѕСЂРѕРІС‹Рµ"), main="РџРѕСЃР»Рµ Р»РµС‡РµРЅРёСЏ", ylim=c(50,105))
-
-
+# Графики
+boxplot(pulse$SickBeforeTreatment, pulse$HealthyBeforeTreatment, names=c("Больные", "Здоровые"), main="До лечения", ylim=c(50,105))
+boxplot(pulse$SickAfterTreatment, pulse$HealthyAfterTreatment, names=c("Больные", "Здоровые"), main="После лечения", ylim=c(50,105))
 
 
 
-# РЎС‡РёС‚С‹РІР°РµРј РґР°РЅРЅС‹Рµ РѕС†РµРЅРѕРє
+
+
+# Считываем данные оценок
 grades_data <- read.delim("grades.txt", header = TRUE, fileEncoding = "UTF-16LE")
 
-# РџСЂРѕРІРµСЂРєР°: РїРѕСЃРјРѕС‚СЂРµС‚СЊ, РєР°Рє РїСЂРѕС‡РёС‚Р°Р»РёСЃСЊ РґР°РЅРЅС‹Рµ
+# Проверка: посмотреть, как прочитались данные
 tbl <- table(
   Group = rep(c("Group.1", "Group.2", "Group.3", "Group.4"), each = 30),
   Grade = c(grades_data$Group.1, grades_data$Group.2, 
@@ -77,10 +78,10 @@ tbl
 
 nrow(grades_data)
 
-# 2. РљСЂРёС‚РµСЂРёР№ РҐРё-РєРІР°РґСЂР°С‚
-# РџСЂРѕРІРµСЂСЏРµРј РіРёРїРѕС‚РµР·Сѓ Рѕ РЅРµР·Р°РІРёСЃРёРјРѕСЃС‚Рё
+# 2. Критерий Хи-квадрат
+# Проверяем гипотезу о независимости
 chisq_result <- chisq.test(tbl)
 print(chisq_result)
 
-# СЃРІСЏР·СЊ РјРµР¶РґСѓ РіСЂСѓРїРїРѕР№ Рё РѕС†РµРЅРєРѕР№ РµСЃС‚СЊ
+# связь между группой и оценкой есть
 

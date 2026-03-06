@@ -1,7 +1,6 @@
 # Лабораторная работа №1
 # Генерация и анализ выборок из непрерывных и дискретных распределений
 
-set.seed(24)
 N = 150  # объём выборки (от 100 до 200 по заданию)
 
 # ==============================
@@ -61,6 +60,7 @@ vals = as.numeric(names(table(x)))            # какие vals встретил
 th_prob = dbinom(vals, round(n_hat), p_hat)  # теоретические вероятности
 th_prob = th_prob / sum(th_prob)               # нормируем чтобы сумма = 1
 test = chisq.test(counts, p = th_prob)
+test$p.value
 # Сравниваем статистику с критическим значением хи-квадрат при alpha=0.05
 alpha = 0.05
 chi_crit = qchisq(1 - alpha, test$parameter)  # критическое значение
@@ -194,7 +194,7 @@ x = rgamma(N, shape = a, rate = b)
 
 # Пункт 2
 hist(x, freq = FALSE, col = "lightyellow", main = "Гистограмма Gamma(3,2)",
-     xlab = "x", ylab = "Плотность")
+     xlab = "x", ylab = "Плотность", ylim=c(0,0.6))
 curve(dgamma(x, shape = a, rate = b), add = TRUE, col = "red", lwd = 2)
 lines(density(x), col = "green3", lwd = 2, lty = 2)
 legend("topright", c("Теоретическая","Ядерная оценка"),
